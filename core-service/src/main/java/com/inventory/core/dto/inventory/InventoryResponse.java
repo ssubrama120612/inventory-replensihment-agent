@@ -1,0 +1,16 @@
+package com.inventory.core.dto.inventory;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+
+import java.time.LocalDateTime;
+
+public record InventoryResponse(
+        Long productId,
+        String productSku,
+        String productName,
+        int availableQuantity,
+        int minimumStockLevel,
+        @Schema(description = "true when availableQuantity < minimumStockLevel") boolean replenishmentRequired,
+        LocalDateTime updatedAt
+) {
+}
