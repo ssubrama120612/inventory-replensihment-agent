@@ -1,0 +1,39 @@
+package com.inventory.core.enums;
+
+/** Machine readable business error codes returned in every error response. */
+public enum ErrorCode {
+    // Products and inventory
+    PRODUCT_NOT_FOUND,
+    PRODUCT_INACTIVE,
+    INVENTORY_NOT_FOUND,
+    INSUFFICIENT_STOCK,
+    DUPLICATE_SKU,
+
+    // Suppliers
+    SUPPLIER_NOT_FOUND,
+    SUPPLIER_INACTIVE,
+    SUPPLIER_PRODUCT_NOT_FOUND,
+    INSUFFICIENT_SUPPLIER_QUANTITY,
+    DUPLICATE_SUPPLIER_NAME,
+
+    // Purchase requests
+    PURCHASE_REQUEST_NOT_FOUND,
+    DUPLICATE_PURCHASE_REQUEST,
+    INVALID_PURCHASE_STATUS,
+    PURCHASE_APPROVAL_REQUIRED,
+    PURCHASE_COST_CHANGED,
+    PURCHASE_ALREADY_RECEIVED,
+
+    // Sales
+    SALE_NOT_FOUND,
+    SALE_REFERENCE_CONFLICT,
+
+    // Generic
+    VALIDATION_ERROR,
+    INVALID_REQUEST,
+    RESOURCE_NOT_FOUND,
+    METHOD_NOT_ALLOWED,
+    CONCURRENT_UPDATE,
+    DATA_CONFLICT,
+    INTERNAL_ERROR
+}
