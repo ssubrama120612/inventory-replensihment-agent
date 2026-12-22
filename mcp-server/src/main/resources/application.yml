@@ -1,0 +1,12 @@
+spring:
+  ai:
+    mcp:
+      server:
+        type: SYNC
+        protocol: streamable
+        streamable-http:
+          mcp-endpoint: /mcp
+
+
+server:
+  port: 8082
