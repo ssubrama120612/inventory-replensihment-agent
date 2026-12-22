@@ -1,2 +1,11 @@
+spring:
+  ai:
+    model:
+      chat: ollama
+    ollama:
+      chat:
+        model: qwen2.5:7b
+        temperature: 0.8
+
 server:
   port: 8081
