@@ -9,6 +9,7 @@
   <url>http://maven.apache.org</url>
   <modules>
     <module>core-service</module>
+      <module>inventory-agent</module>
   </modules>
 
   <properties>
