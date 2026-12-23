@@ -18,7 +18,7 @@ public class InventoryTools {
 
     private final RestClient restClient;
 
-    @McpTool(description = "list all inventory details")
+    @McpTool(name = "list-inventory", description = "list all inventory details")
     public List<InventoryResponse> listInventory() {
         InventoryResponseWrapper body = restClient
                 .get()
@@ -30,7 +30,7 @@ public class InventoryTools {
         return body.content();
     }
 
-    @McpTool(description = "get inventory by product id")
+    @McpTool(name = "get-inventory-by-product-id", description = "get inventory by product id")
     public InventoryResponse getInventoryByProductId(@McpToolParam(description = "id of the product where inventory needs to be fetched") int productId) {
         return restClient
                 .get()

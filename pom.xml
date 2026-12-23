@@ -10,12 +10,14 @@
   <modules>
     <module>core-service</module>
       <module>inventory-agent</module>
+      <module>mcp-server</module>
   </modules>
 
   <properties>
     <java.version>25</java.version>
     <spring.version>4.1.2</spring.version>
     <spring.ai.version>2.1.0</spring.ai.version>
+    <spring.agent.version>0.8.0</spring.agent.version>
     <springdoc.version>3.2.0</springdoc.version>
     <maven.compiler.release>25</maven.compiler.release>
   </properties>
