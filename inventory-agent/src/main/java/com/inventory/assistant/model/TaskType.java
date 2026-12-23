@@ -1,4 +1,4 @@
-package com.inventory.assistant.orchestrator.task;
+package com.inventory.assistant.model;
 
 import lombok.Getter;
 

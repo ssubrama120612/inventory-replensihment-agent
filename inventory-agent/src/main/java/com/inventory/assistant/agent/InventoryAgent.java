@@ -3,7 +3,7 @@ package com.inventory.assistant.agent;
 import com.inventory.assistant.model.InventoryResponse;
 import com.inventory.assistant.model.ProductLookup;
 import com.inventory.assistant.model.ProductResponse;
-import com.inventory.assistant.orchestrator.task.Task;
+import com.inventory.assistant.model.Task;
 import jakarta.annotation.Nullable;
 import org.springframework.ai.agent.graph.ModelGraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;

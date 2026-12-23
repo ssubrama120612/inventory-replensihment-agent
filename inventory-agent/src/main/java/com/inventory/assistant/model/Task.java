@@ -1,6 +1,5 @@
-package com.inventory.assistant.orchestrator.task;
+package com.inventory.assistant.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import lombok.Data;
 

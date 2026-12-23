@@ -1,13 +1,12 @@
-package com.inventory.assistant.orchestrator.task;
+package com.inventory.assistant.agent;
 
+import com.inventory.assistant.model.TaskLookup;
+import org.springframework.ai.agent.chatclient.ChatClientAgent;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
-public class TaskService {
+public class TaskClassifyAgent {
 
     private static final String SYSTEM_PROMPT = """
             You are an intent classification and task-extraction agent for a Product Inventory Management System used by inventory managers.
@@ -68,18 +67,17 @@ public class TaskService {
 
     private final ChatClient chatClient;
 
-    public TaskService(ChatClient.Builder builder) {
-        this.chatClient = builder.build();
+    public TaskClassifyAgent(ChatClient.Builder chatClientBuilder) {
+        this.chatClient = chatClientBuilder
+                .defaultSystem(SYSTEM_PROMPT)
+                .build();
     }
 
-    public List<Task> fetchTask(String userQuery) {
-        return chatClient
-                .prompt()
-                .system(SYSTEM_PROMPT)
-                .user(userQuery)
-                .call()
-                .entity(new ParameterizedTypeReference<>() {
-                });
+    public ChatClientAgent<String, TaskLookup> build() {
+        return  ChatClientAgent
+                .builder(chatClient)
+                .outputType(TaskLookup.class)
+                .build();
     }
 
 }
