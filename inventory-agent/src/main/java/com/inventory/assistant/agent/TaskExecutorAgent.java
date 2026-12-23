@@ -1,7 +1,9 @@
 package com.inventory.assistant.agent;
 
 import com.inventory.assistant.model.*;
-import org.springframework.ai.agent.Agent;
+import com.inventory.assistant.model.agentresponse.AgentResponse;
+import com.inventory.assistant.model.task.*;
+import com.inventory.assistant.model.toolresponse.InventoryResponse;
 import org.springframework.ai.agent.graph.GraphAgent;
 import org.springframework.ai.agent.graph.ModelGraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;
@@ -18,7 +20,7 @@ import java.util.stream.IntStream;
 @Component
 public class TaskExecutorAgent {
 
-    private final ModelGraphAgent<TaskInput, TaskExecutionResult<InventoryResponse>> inventoryAgent;
+    private final ModelGraphAgent<TaskInput<InventoryTask>, TaskExecutionResult<InventoryResponse>> inventoryAgent;
 
     public TaskExecutorAgent(InventoryAgent inventoryAgent) {
         this.inventoryAgent = inventoryAgent.build();
@@ -34,10 +36,11 @@ public class TaskExecutorAgent {
                     groupByProduct.values().forEach(this::sortTask);
                     for(Map.Entry<String, List<Task>> entrySet : groupByProduct.entrySet()) {
                         for (Task task : entrySet.getValue()) {
-                            TaskInput taskInput = new TaskInput(task);
-                            Agent<TaskInput, ? extends TaskExecutionResult<? extends AgentResponse>> agent = getAgent(task.getType());
-                            var result = agent.result(taskInput).output().output();
-                            var executionResult = new TaskExecutionResult<>(task, result);
+                            AgentResponse response = switch (task) {
+                                case InventoryTask invTask -> inventoryAgent.result(new TaskInput<>(invTask)).output().output();
+                                default -> throw new IllegalArgumentException("Unsupported task: " + task);
+                            };
+                            var executionResult = new TaskExecutionResult<>(task, response);
                             taskExecutionResults.add(executionResult);
                         }
                     }
@@ -46,13 +49,6 @@ public class TaskExecutorAgent {
                 .build();
         var graph = Graph.sequence(executeNode).build();
         return GraphAgent.builder(graph).build();
-    }
-
-    private Agent<TaskInput, ? extends TaskExecutionResult<? extends AgentResponse>> getAgent(TaskType taskType) {
-        if(taskType.equals(TaskType.INVENTORY_CHECK)) {
-            return inventoryAgent;
-        }
-        return inventoryAgent;
     }
 
     private void sortTask(List<Task> tasks) {

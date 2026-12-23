@@ -1,6 +1,11 @@
 package com.inventory.assistant.agent;
 
-import com.inventory.assistant.model.*;
+import com.inventory.assistant.model.task.InventoryTask;
+import com.inventory.assistant.model.task.TaskExecutionResult;
+import com.inventory.assistant.model.task.TaskInput;
+import com.inventory.assistant.model.toolresponse.InventoryResponse;
+import com.inventory.assistant.model.toolresponse.ProductLookup;
+import com.inventory.assistant.model.toolresponse.ProductResponse;
 import jakarta.annotation.Nullable;
 import org.springframework.ai.agent.graph.ModelGraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;
@@ -39,12 +44,12 @@ public class InventoryAgent {
                 .toList();
     }
 
-    public ModelGraphAgent<TaskInput, TaskExecutionResult<InventoryResponse>> build() {
-        Node<TaskInput, TaskExecutionResult<ProductResponse>> productNode = AgentNodes.builder("product-node")
-                .inputType(TaskInput.class)
+    public ModelGraphAgent<TaskInput<InventoryTask>, TaskExecutionResult<InventoryResponse>> build() {
+        Node<TaskInput<InventoryTask>, TaskExecutionResult<ProductResponse>> productNode = AgentNodes.builder("product-node")
+                .inputType(new ParameterizedTypeReference<TaskInput<InventoryTask>>(){})
                 .outputType(new ParameterizedTypeReference<TaskExecutionResult<ProductResponse>>(){})
                 .actionWithModel((taskObj, ctx) -> {
-                    Task task = taskObj.task();
+                    InventoryTask task = taskObj.task();
                     String message = "Find the product named '" + task.getProduct() + "'. "
                             + "Return only a product that appears in the tool result. "
                             + "If there is none, return an empty matches list. Never make up data.";
@@ -84,8 +89,8 @@ public class InventoryAgent {
                 })
                 .build();
 
-            Graph<TaskInput, TaskExecutionResult<InventoryResponse>> graph = Graph.sequence()
-                    .inputType(TaskInput.class)
+            Graph<TaskInput<InventoryTask>, TaskExecutionResult<InventoryResponse>> graph = Graph.sequence()
+                    .inputType(new ParameterizedTypeReference<TaskInput<InventoryTask>>(){})
                     .then(productNode)
                     .then(inventoryNode)
                     .build();

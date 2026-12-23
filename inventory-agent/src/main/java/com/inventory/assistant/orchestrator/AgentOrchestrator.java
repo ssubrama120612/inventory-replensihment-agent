@@ -1,8 +1,8 @@
 package com.inventory.assistant.orchestrator;
 
 import com.inventory.assistant.agent.TaskExecutorAgent;
-import com.inventory.assistant.model.TaskExecutionResult;
-import com.inventory.assistant.model.TaskLookup;
+import com.inventory.assistant.model.task.TaskExecutionResult;
+import com.inventory.assistant.model.task.TaskLookup;
 import com.inventory.assistant.agent.TaskClassifyAgent;
 import org.springframework.ai.agent.chatclient.ChatClientAgent;
 import org.springframework.ai.agent.graph.GraphAgent;

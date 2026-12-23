@@ -1,4 +1,6 @@
-package com.inventory.assistant.model;
+package com.inventory.assistant.model.toolresponse;
+
+import com.inventory.assistant.model.agentresponse.AgentResponse;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package com.inventory.assistant.model;
+package com.inventory.assistant.model.toolresponse;
 
 import java.util.List;
 
