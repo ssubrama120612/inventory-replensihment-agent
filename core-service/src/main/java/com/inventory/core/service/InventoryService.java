@@ -1,7 +1,7 @@
 package com.inventory.core.service;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.inventory.InventoryResponse;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.inventory.InventoryResponse;
 import com.inventory.core.entity.Inventory;
 import com.inventory.core.entity.Product;
 import com.inventory.core.enums.ErrorCode;

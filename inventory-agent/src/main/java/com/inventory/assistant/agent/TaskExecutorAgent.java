@@ -1,9 +1,8 @@
 package com.inventory.assistant.agent;
 
-import com.inventory.assistant.model.*;
-import com.inventory.assistant.model.agentresponse.AgentResponse;
+import com.inventory.common.dto.AgentResponse;
 import com.inventory.assistant.model.task.*;
-import com.inventory.assistant.model.toolresponse.InventoryResponse;
+import com.inventory.common.dto.inventory.InventoryResponse;
 import org.springframework.ai.agent.graph.GraphAgent;
 import org.springframework.ai.agent.graph.ModelGraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;

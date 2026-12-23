@@ -1,7 +1,7 @@
 package com.inventory.core.repository;
 
 import com.inventory.core.entity.PurchaseRequest;
-import com.inventory.core.enums.PurchaseStatus;
+import com.inventory.common.enums.PurchaseStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

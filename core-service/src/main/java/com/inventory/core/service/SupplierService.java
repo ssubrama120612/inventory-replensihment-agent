@@ -1,7 +1,7 @@
 package com.inventory.core.service;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.supplier.*;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.supplier.*;
 import com.inventory.core.entity.Product;
 import com.inventory.core.entity.Supplier;
 import com.inventory.core.entity.SupplierProduct;
@@ -9,6 +9,7 @@ import com.inventory.core.enums.ErrorCode;
 import com.inventory.core.exception.BusinessException;
 import com.inventory.core.exception.ErrorDetails;
 import com.inventory.core.exception.ResourceNotFoundException;
+import com.inventory.core.mapper.SupplierMapper;
 import com.inventory.core.repository.ProductRepository;
 import com.inventory.core.repository.SupplierProductRepository;
 import com.inventory.core.repository.SupplierRepository;
@@ -43,7 +44,7 @@ public class SupplierService {
     public SupplierDetailResponse getSupplier(Long supplierId) {
         Supplier supplier = findSupplier(supplierId);
         List<SupplierProductResponse> products = supplierProductRepository.findBySupplierId(supplierId).stream()
-                .map(SupplierProductResponse::from)
+                .map(SupplierMapper::from)
                 .sorted(Comparator.comparing(SupplierProductResponse::productId))
                 .toList();
         return new SupplierDetailResponse(supplier.getId(), supplier.getName(), supplier.isActive(),
@@ -76,7 +77,7 @@ public class SupplierService {
         }
 
         return PageResponse.of(supplierProductRepository.findAll(spec, pageable)
-                .map(SupplierProductResponse::from));
+                .map(SupplierMapper::from));
     }
 
     @Transactional
@@ -91,7 +92,7 @@ public class SupplierService {
         supplier.setActive(request.active() == null || request.active());
         supplier = supplierRepository.save(supplier);
         log.info("Created supplier id={} name={}", supplier.getId(), supplier.getName());
-        return SupplierResponse.from(supplier);
+        return SupplierMapper.from(supplier);
     }
 
     /**
@@ -126,7 +127,7 @@ public class SupplierService {
         }
         sp = supplierProductRepository.saveAndFlush(sp);
         log.info("Supplier {} availability for product {} set to {}", supplierId, productId, sp.getAvailableQuantity());
-        return SupplierProductResponse.from(sp);
+        return SupplierMapper.from(sp);
     }
 
     private Supplier findSupplier(Long supplierId) {

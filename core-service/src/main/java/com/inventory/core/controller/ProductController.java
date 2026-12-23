@@ -1,9 +1,9 @@
 package com.inventory.core.controller;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.product.CreateProductRequest;
-import com.inventory.core.dto.product.ProductResponse;
-import com.inventory.core.dto.product.UpdateProductRequest;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.product.CreateProductRequest;
+import com.inventory.common.dto.product.ProductResponse;
+import com.inventory.common.dto.product.UpdateProductRequest;
 import com.inventory.core.exception.ErrorResponse;
 import com.inventory.core.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;

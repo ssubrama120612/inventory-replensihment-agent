@@ -1,6 +1,6 @@
 package com.inventory.tools;
 
-import com.inventory.model.ProductResponse;
+import com.inventory.common.dto.product.ProductResponse;
 import com.inventory.model.ProductResponseWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.mcp.annotation.McpTool;

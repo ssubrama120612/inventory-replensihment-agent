@@ -1,6 +1,6 @@
 package com.inventory.assistant.model.task;
 
-import com.inventory.assistant.model.agentresponse.AgentResponse;
+import com.inventory.common.dto.AgentResponse;
 
 public record TaskExecutionResult<T extends AgentResponse>(
         Task task,

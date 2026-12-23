@@ -1,10 +1,10 @@
 package com.inventory.core.controller;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.sales.CreateSaleRequest;
-import com.inventory.core.dto.sales.CreateSaleResponse;
-import com.inventory.core.dto.sales.SaleResponse;
-import com.inventory.core.dto.sales.SalesSummaryResponse;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.sales.CreateSaleRequest;
+import com.inventory.common.dto.sales.CreateSaleResponse;
+import com.inventory.common.dto.sales.SaleResponse;
+import com.inventory.common.dto.sales.SalesSummaryResponse;
 import com.inventory.core.exception.ErrorResponse;
 import com.inventory.core.service.SalesService;
 import io.swagger.v3.oas.annotations.Operation;

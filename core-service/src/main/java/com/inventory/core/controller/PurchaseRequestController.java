@@ -1,8 +1,8 @@
 package com.inventory.core.controller;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.purchase.*;
-import com.inventory.core.enums.PurchaseStatus;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.purchase.*;
+import com.inventory.common.enums.PurchaseStatus;
 import com.inventory.core.exception.ErrorResponse;
 import com.inventory.core.service.PurchaseRequestService;
 import io.swagger.v3.oas.annotations.Operation;

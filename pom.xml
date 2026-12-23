@@ -11,6 +11,7 @@
     <module>core-service</module>
       <module>inventory-agent</module>
       <module>mcp-server</module>
+      <module>common</module>
   </modules>
 
   <properties>

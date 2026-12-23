@@ -1,6 +1,6 @@
 package com.inventory.core.entity;
 
-import com.inventory.core.enums.PurchaseStatus;
+import com.inventory.common.enums.PurchaseStatus;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;

@@ -1,18 +1,18 @@
 package com.inventory.core.service;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.inventory.InventoryResponse;
-import com.inventory.core.dto.purchase.*;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.purchase.*;
 import com.inventory.core.entity.Inventory;
 import com.inventory.core.entity.Product;
 import com.inventory.core.entity.PurchaseRequest;
 import com.inventory.core.entity.Supplier;
 import com.inventory.core.entity.SupplierProduct;
 import com.inventory.core.enums.ErrorCode;
-import com.inventory.core.enums.PurchaseStatus;
+import com.inventory.common.enums.PurchaseStatus;
 import com.inventory.core.exception.BusinessException;
 import com.inventory.core.exception.ErrorDetails;
 import com.inventory.core.exception.ResourceNotFoundException;
+import com.inventory.core.mapper.PurchaseMapper;
 import com.inventory.core.repository.InventoryRepository;
 import com.inventory.core.repository.ProductRepository;
 import com.inventory.core.repository.PurchaseRequestRepository;
@@ -75,12 +75,12 @@ public class PurchaseRequestService {
         if (status != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), status));
         }
-        return PageResponse.of(purchaseRequestRepository.findAll(spec, pageable).map(PurchaseRequestResponse::from));
+        return PageResponse.of(purchaseRequestRepository.findAll(spec, pageable).map(PurchaseMapper::from));
     }
 
     @Transactional(readOnly = true)
     public PurchaseRequestResponse getById(Long requestId) {
-        return PurchaseRequestResponse.from(findRequest(requestId));
+        return PurchaseMapper.from(findRequest(requestId));
     }
 
     // ------------------------------------------------------------------ draft
@@ -109,7 +109,7 @@ public class PurchaseRequestService {
 
         log.info("Created purchase draft {} for product {} from supplier {}, quantity {}",
                 pr.getRequestReference(), product.getId(), supplier.getId(), quantity);
-        return PurchaseRequestResponse.from(pr);
+        return PurchaseMapper.from(pr);
     }
 
     /**
@@ -144,7 +144,7 @@ public class PurchaseRequestService {
         pr = purchaseRequestRepository.saveAndFlush(pr);
 
         log.info("Updated purchase draft {}", pr.getRequestReference());
-        return PurchaseRequestResponse.from(pr);
+        return PurchaseMapper.from(pr);
     }
 
     // ------------------------------------------------------------------ submit
@@ -216,7 +216,7 @@ public class PurchaseRequestService {
 
         log.info("Purchase request {} submitted, approved by {}, reserved {} units from supplier {}",
                 pr.getRequestReference(), pr.getApprovedBy(), pr.getQuantity(), supplier.getId());
-        return PurchaseRequestResponse.from(pr);
+        return PurchaseMapper.from(pr);
     }
 
     // ------------------------------------------------------------------ receive
@@ -243,7 +243,7 @@ public class PurchaseRequestService {
 
         log.info("Purchase request {} received, product {} stock is now {}",
                 pr.getRequestReference(), pr.getProduct().getId(), inventory.getAvailableQuantity());
-        return new ReceiptResponse(PurchaseRequestResponse.from(pr), inventoryService.toResponse(inventory));
+        return new ReceiptResponse(PurchaseMapper.from(pr), inventoryService.toResponse(inventory));
     }
 
     // ------------------------------------------------------------------ cancel
@@ -273,7 +273,7 @@ public class PurchaseRequestService {
         pr = purchaseRequestRepository.saveAndFlush(pr);
 
         log.info("Purchase request {} cancelled", pr.getRequestReference());
-        return PurchaseRequestResponse.from(pr);
+        return PurchaseMapper.from(pr);
     }
 
     // ------------------------------------------------------------------ helpers

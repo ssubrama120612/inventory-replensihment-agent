@@ -1,14 +1,7 @@
 package com.inventory.core.controller;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.supplier.CreateSupplierRequest;
-import com.inventory.core.dto.supplier.SupplierDetailResponse;
-import com.inventory.core.dto.supplier.SupplierProductResponse;
-import com.inventory.core.dto.supplier.SupplierResponse;
-import com.inventory.core.dto.supplier.UpdateSupplierAvailabilityRequest;
-import com.inventory.core.enums.ErrorCode;
-import com.inventory.core.exception.BusinessException;
-import com.inventory.core.exception.ErrorDetails;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.supplier.*;
 import com.inventory.core.exception.ErrorResponse;
 import com.inventory.core.service.SupplierService;
 import io.swagger.v3.oas.annotations.Operation;

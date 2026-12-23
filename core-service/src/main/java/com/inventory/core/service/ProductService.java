@@ -1,15 +1,16 @@
 package com.inventory.core.service;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.product.CreateProductRequest;
-import com.inventory.core.dto.product.ProductResponse;
-import com.inventory.core.dto.product.UpdateProductRequest;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.product.CreateProductRequest;
+import com.inventory.common.dto.product.ProductResponse;
+import com.inventory.common.dto.product.UpdateProductRequest;
 import com.inventory.core.entity.Inventory;
 import com.inventory.core.entity.Product;
 import com.inventory.core.enums.ErrorCode;
 import com.inventory.core.exception.BusinessException;
 import com.inventory.core.exception.ErrorDetails;
 import com.inventory.core.exception.ResourceNotFoundException;
+import com.inventory.core.mapper.ProductMapper;
 import com.inventory.core.repository.InventoryRepository;
 import com.inventory.core.repository.ProductRepository;
 import org.slf4j.Logger;
@@ -43,12 +44,12 @@ public class ProductService {
             boolean activeValue = active;
             spec = spec.and((root, query, cb) -> cb.equal(root.get("active"), activeValue));
         }
-        return PageResponse.of(productRepository.findAll(spec, pageable).map(ProductResponse::from));
+        return PageResponse.of(productRepository.findAll(spec, pageable).map(ProductMapper::from));
     }
 
     @Transactional(readOnly = true)
     public ProductResponse getById(Long productId) {
-        return ProductResponse.from(findProduct(productId));
+        return ProductMapper.from(findProduct(productId));
     }
 
     @Transactional
@@ -75,7 +76,7 @@ public class ProductService {
         inventoryRepository.save(inventory);
 
         log.info("Created product id={} sku={}", product.getId(), product.getSku());
-        return ProductResponse.from(product);
+        return ProductMapper.from(product);
     }
 
     @Transactional
@@ -87,7 +88,7 @@ public class ProductService {
         product.setActive(request.active());
         product = productRepository.saveAndFlush(product);
         log.info("Updated product id={}", productId);
-        return ProductResponse.from(product);
+        return ProductMapper.from(product);
     }
 
     private Product findProduct(Long productId) {

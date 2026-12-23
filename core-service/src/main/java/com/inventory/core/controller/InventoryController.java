@@ -1,8 +1,8 @@
 package com.inventory.core.controller;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.inventory.InventoryResponse;
-import com.inventory.core.dto.inventory.UpdateMinimumStockRequest;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.inventory.InventoryResponse;
+import com.inventory.common.dto.inventory.UpdateMinimumStockRequest;
 import com.inventory.core.exception.ErrorResponse;
 import com.inventory.core.service.InventoryService;
 import io.swagger.v3.oas.annotations.Operation;

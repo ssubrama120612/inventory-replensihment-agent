@@ -1,10 +1,10 @@
 package com.inventory.core.service;
 
-import com.inventory.core.dto.common.PageResponse;
-import com.inventory.core.dto.sales.CreateSaleRequest;
-import com.inventory.core.dto.sales.CreateSaleResponse;
-import com.inventory.core.dto.sales.SaleResponse;
-import com.inventory.core.dto.sales.SalesSummaryResponse;
+import com.inventory.common.dto.common.PageResponse;
+import com.inventory.common.dto.sales.CreateSaleRequest;
+import com.inventory.common.dto.sales.CreateSaleResponse;
+import com.inventory.common.dto.sales.SaleResponse;
+import com.inventory.common.dto.sales.SalesSummaryResponse;
 import com.inventory.core.entity.Inventory;
 import com.inventory.core.entity.Product;
 import com.inventory.core.entity.Sale;
@@ -12,6 +12,7 @@ import com.inventory.core.enums.ErrorCode;
 import com.inventory.core.exception.BusinessException;
 import com.inventory.core.exception.ErrorDetails;
 import com.inventory.core.exception.ResourceNotFoundException;
+import com.inventory.core.mapper.SalesMapper;
 import com.inventory.core.repository.InventoryRepository;
 import com.inventory.core.repository.ProductRepository;
 import com.inventory.core.repository.SalesRepository;
@@ -121,13 +122,13 @@ public class SalesService {
             LocalDateTime since = LocalDateTime.now().minusDays(days);
             spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.<LocalDateTime>get("createdAt"), since));
         }
-        return PageResponse.of(salesRepository.findAll(spec, pageable).map(SaleResponse::from));
+        return PageResponse.of(salesRepository.findAll(spec, pageable).map(SalesMapper::from));
     }
 
     @Transactional(readOnly = true)
     public SaleResponse getSale(Long saleId) {
         return salesRepository.findById(saleId)
-                .map(SaleResponse::from)
+                .map(SalesMapper::from)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.SALE_NOT_FOUND,
                         "Sale " + saleId + " was not found.", ErrorDetails.of("saleId", saleId)));
     }
