@@ -6,6 +6,21 @@ spring:
       chat:
         model: qwen2.5:7b
         temperature: 0.8
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            local:
+              url: http://localhost:8082
 
 server:
   port: 8081
+
+logging:
+  level:
+    # Shows when the model selects and executes a tool
+    org.springframework.ai.model.tool: DEBUG
+    # Shows underlying MCP SDK client/transport communication
+    io.modelcontextprotocol: DEBUG
+    # Optional: Shows full prompt and tool definitions sent to the LLM
+    org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor: DEBUG

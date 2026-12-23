@@ -19,6 +19,11 @@
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-mcp-client</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.experimental.ai</groupId>
+            <artifactId>spring-ai-agent</artifactId>
+            <version>${spring.agent.version}</version>
+        </dependency>
     </dependencies>
 
 </project>

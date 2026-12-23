@@ -1,14 +1,14 @@
 package com.inventory.assistant.orchestrator;
 
+import com.inventory.assistant.agent.InventoryAgent;
+import com.inventory.assistant.model.InventoryResponse;
 import com.inventory.assistant.orchestrator.task.Task;
 import com.inventory.assistant.orchestrator.task.TaskService;
+import org.springframework.ai.agent.graph.ModelGraphAgent;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -17,17 +17,24 @@ public class AgentOrchestrator {
 
     public final ChatClient chatClient;
     public final TaskService taskService;
+    public final ModelGraphAgent<Task, InventoryResponse> inventoryAgent;
 
-    public AgentOrchestrator(ChatClient.Builder builder, TaskService taskService) {
+    public AgentOrchestrator(ChatClient.Builder builder, TaskService taskService, InventoryAgent inventoryAgent) {
         this.chatClient = builder.build();
         this.taskService = taskService;
+        this.inventoryAgent = inventoryAgent.build();
     }
 
-    public Map<String, List<Task>> process(String query) {
+    public List<InventoryResponse> process(String query) {
         List<Task> tasks = taskService.fetchTask(query);
         Map<String, List<Task>> groupByProduct = groupByProduct(tasks);
         groupByProduct.values().forEach(this::sortTask);
-        return groupByProduct;
+        List<InventoryResponse> inventoryResponses = new ArrayList<>();
+        groupByProduct.values().forEach(taskList -> taskList.forEach(task -> {
+           var inventory = inventoryAgent.result(task).output();
+            inventoryResponses.add(inventory);
+        }));
+        return inventoryResponses;
     }
 
     private Map<String, List<Task>> groupByProduct(List<Task> tasks) {
