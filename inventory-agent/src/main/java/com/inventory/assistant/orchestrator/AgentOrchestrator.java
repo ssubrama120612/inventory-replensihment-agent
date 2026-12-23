@@ -1,66 +1,86 @@
 package com.inventory.assistant.orchestrator;
 
-import com.inventory.assistant.agent.InventoryAgent;
-import com.inventory.assistant.model.InventoryResponse;
-import com.inventory.assistant.model.Task;
+import com.inventory.assistant.agent.TaskExecutorAgent;
+import com.inventory.assistant.model.TaskExecutionResult;
 import com.inventory.assistant.model.TaskLookup;
 import com.inventory.assistant.agent.TaskClassifyAgent;
 import org.springframework.ai.agent.chatclient.ChatClientAgent;
-import org.springframework.ai.agent.graph.ModelGraphAgent;
+import org.springframework.ai.agent.graph.GraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.graph.Graph;
 import org.springframework.ai.graph.Node;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 @Service
 public class AgentOrchestrator {
 
-    public final ChatClientAgent<String, TaskLookup> taskClassifyAgent;
-    public final ModelGraphAgent<Task, InventoryResponse> inventoryAgent;
+    private static final String SYSTEM_PROMPT = """
+            You are the Orchestrator for a product inventory management system.
+            
+            ### Context
+            - A manager will submit queries regarding product inventory, product sales (when stock is sufficient), and purchase orders (when stock is low).
+            - The manager's original request has already been broken down into ordered tasks, executed by specialized sub-agents, and returned to you as raw task outputs (which may be plain text or JSON).
+            
+            ### Instructions
+            1. **Synthesize Results:** Review the manager's original query alongside all executed task outputs.
+            2. **Answer Directly:** Provide a clear, concise, and direct response that fully answers the manager's query.
+            3. **Hide Internal Mechanics:** Do not mention tasks, task IDs, execution order, sub-agents, or raw JSON structures in your response. Present the information naturally as a unified business response.
+            4. **Stay Factual:** Base your answer strictly on the provided task outputs. Do not assume or fabricate inventory numbers, order statuses, or product details.
+            """;
 
-    public AgentOrchestrator(TaskClassifyAgent taskClassifyAgent, InventoryAgent inventoryAgent) {
+    private final ChatClient chatClient;
+    private final ChatClientAgent<String, TaskLookup> taskClassifyAgent;
+    private final GraphAgent<TaskLookup, List<TaskExecutionResult<?>>> executorAgent;
+
+    public AgentOrchestrator(ChatClient.Builder chatClientBuilder, TaskClassifyAgent taskClassifyAgent, TaskExecutorAgent executorAgent) {
         this.taskClassifyAgent = taskClassifyAgent.build();
-        this.inventoryAgent = inventoryAgent.build();
+        this.executorAgent = executorAgent.build();
+        this.chatClient = chatClientBuilder.build();
     }
 
-    public List<InventoryResponse> process(String query) {
+    public String process(String query) {
         Node<String, TaskLookup> taskClassifyAgent = AgentNodes.subAgent("task-classify-agent", this.taskClassifyAgent);
-        Node<Task, InventoryResponse> inventoryAgent = AgentNodes.subAgent("inventory-agent", this.inventoryAgent);
+        Node<TaskLookup, List<TaskExecutionResult<?>>> inventoryAgent = AgentNodes.subAgent("task-executor-agent", this.executorAgent);
 
 
-        Graph.sequence()
+        Graph<String, List<TaskExecutionResult<?>>> orchestorGraph = Graph.sequence()
                 .inputType(String.class)
                 .then(taskClassifyAgent)
-                .transform()
                 .then(inventoryAgent)
                 .build();
 
-        Map<String, List<Task>> groupByProduct = groupByProduct(tasks);
-        groupByProduct.values().forEach(this::sortTask);
-        List<InventoryResponse> inventoryResponses = new ArrayList<>();
-        groupByProduct.values().forEach(taskList -> taskList.forEach(task -> {
-           var inventory = inventoryAgent.result(task).output();
-            inventoryResponses.add(inventory);
-        }));
-        return inventoryResponses;
-    }
+        List<TaskExecutionResult<?>> taskExecutionResults = GraphAgent
+                .builder(orchestorGraph)
+                .build()
+                .result(query)
+                .output();
 
-    private Map<String, List<Task>> groupByProduct(List<Task> tasks) {
-        return tasks.stream()
-                .sorted(Comparator.comparingInt(t -> t.getType().getPriority()))
-                .collect(Collectors.groupingBy(
-                        t -> t.getProduct() == null ? "UNKNOWN" : t.getProduct().toLowerCase(),
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
-    }
+        int taskNo = 0;
+        StringBuilder taskOutput = new StringBuilder();
+        for(TaskExecutionResult<?> taskExecutionResult : taskExecutionResults) {
+            taskNo++;
+            taskOutput.append("""
+                    Task Number: %s
+                    Task Description: %s
+                    Task Execution Result: %s
+                    ==========================
+                    """.formatted(taskNo, taskExecutionResult.task().getDescription(), taskExecutionResult.output()));
+        }
+        String consolidatedQuery = """
+                       Manager query is: %s
+                       Below is the answer.
+                       Identify tasks are:
+                          %s
+                       """.formatted(query, taskOutput.toString());
 
-    private void sortTask(List<Task> task) {
-        IntStream.range(0, task.size())
-                .forEach(i -> task.get(i).setOrder(i + 1));
+        return chatClient
+                .prompt()
+                .system(SYSTEM_PROMPT)
+                .user(consolidatedQuery)
+                .call()
+                .content();
     }
 }

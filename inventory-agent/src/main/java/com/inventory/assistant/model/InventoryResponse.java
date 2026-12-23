@@ -9,5 +9,5 @@ public record InventoryResponse(
         int availableQuantity,
         int minimumStockLevel,
         LocalDateTime updatedAt
-) {
+) implements AgentResponse {
 }

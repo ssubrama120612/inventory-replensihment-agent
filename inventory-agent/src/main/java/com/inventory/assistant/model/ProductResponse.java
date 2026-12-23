@@ -12,6 +12,5 @@ public record ProductResponse(
         boolean active,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
-) {
-
+) implements AgentResponse {
 }

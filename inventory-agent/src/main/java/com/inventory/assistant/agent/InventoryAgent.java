@@ -1,9 +1,6 @@
 package com.inventory.assistant.agent;
 
-import com.inventory.assistant.model.InventoryResponse;
-import com.inventory.assistant.model.ProductLookup;
-import com.inventory.assistant.model.ProductResponse;
-import com.inventory.assistant.model.Task;
+import com.inventory.assistant.model.*;
 import jakarta.annotation.Nullable;
 import org.springframework.ai.agent.graph.ModelGraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;
@@ -16,6 +13,7 @@ import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.tool.metadata.ToolMetadata;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -37,16 +35,17 @@ public class InventoryAgent {
         this.chatModel = chatModel;
         this.tools = Arrays.stream(toolCallbackProvider.getToolCallbacks())
                 .filter(it -> allowedTools.contains(it.getToolDefinition().name()))
-                .<ToolCallback>map(InventoryAgent::withoutAgentContext)
+                .map(InventoryAgent::withoutAgentContext)
                 .toList();
     }
 
-    public ModelGraphAgent<Task, InventoryResponse> build() {
-        Node<Task, ProductResponse> productNode = AgentNodes.builder("product-node")
-                .inputType(Task.class)
-                .outputType(ProductResponse.class)
+    public ModelGraphAgent<TaskInput, TaskExecutionResult<InventoryResponse>> build() {
+        Node<TaskInput, TaskExecutionResult<ProductResponse>> productNode = AgentNodes.builder("product-node")
+                .inputType(TaskInput.class)
+                .outputType(new ParameterizedTypeReference<TaskExecutionResult<ProductResponse>>(){})
                 .actionWithModel((taskObj, ctx) -> {
-                    String message = "Find the product named '" + taskObj.getProduct() + "'. "
+                    Task task = taskObj.task();
+                    String message = "Find the product named '" + task.getProduct() + "'. "
                             + "Return only a product that appears in the tool result. "
                             + "If there is none, return an empty matches list. Never make up data.";
 
@@ -58,19 +57,21 @@ public class InventoryAgent {
 
                     var products = result.value().products();
                     if(products == null) {
-                        throw new IllegalStateException("Product not found: " + taskObj.getProduct());
+                        throw new IllegalStateException("Product not found: " + task.getProduct());
                     }
-                    return result.value().products().stream()
+                    ProductResponse productResponse = result.value().products().stream()
                             .findFirst()
                             .orElseThrow(() -> new IllegalStateException(
-                                    "Product not found: " + taskObj.getProduct()));
+                                    "Product not found: " + task.getProduct()));
+                    return new TaskExecutionResult<>(task, productResponse);
                 })
                 .build();
-        Node<ProductResponse, InventoryResponse> inventoryNode = AgentNodes.builder("inventory-node")
-                .inputType(ProductResponse.class)
-                .outputType(InventoryResponse.class)
-                .actionWithModel((product, ctx) -> {
-                    String message = "Get the inventory details by product id : " +product.id()
+
+        Node<TaskExecutionResult<ProductResponse>, TaskExecutionResult<InventoryResponse>> inventoryNode = AgentNodes.builder("inventory-node")
+                .inputType(new ParameterizedTypeReference<TaskExecutionResult<ProductResponse>>(){})
+                .outputType(new ParameterizedTypeReference<TaskExecutionResult<InventoryResponse>>(){})
+                .actionWithModel((previousTaskResult, ctx) -> {
+                    String message = "Get the inventory details by product id : " + previousTaskResult.output().id()
                             + "Return only inventory that appear in the tool result. "
                             + "If there is none, return an empty matches list. Never make up data. ";
                     var result = ctx.callStructured(new UserMessage(message), InventoryResponse.class);
@@ -78,12 +79,13 @@ public class InventoryAgent {
                         var toolResults = ctx.executeToolCalls(result.getToolCalls());
                         result = ctx.callStructured(toolResults, InventoryResponse.class);
                     }
-                    return result.value();
+                    InventoryResponse inventory = result.value();
+                    return new TaskExecutionResult<>(previousTaskResult.task(), inventory);
                 })
                 .build();
 
-            Graph<Task, InventoryResponse> graph = Graph.sequence()
-                    .inputType(Task.class)
+            Graph<TaskInput, TaskExecutionResult<InventoryResponse>> graph = Graph.sequence()
+                    .inputType(TaskInput.class)
                     .then(productNode)
                     .then(inventoryNode)
                     .build();
