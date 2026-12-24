@@ -1,5 +1,7 @@
 package com.inventory.common.dto.supplier;
 
+import com.inventory.common.dto.AgentResponse;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -14,5 +16,5 @@ public record SupplierProductResponse(
         BigDecimal unitCost,
         int deliveryDays,
         LocalDateTime updatedAt
-) {
+) implements AgentResponse {
 }

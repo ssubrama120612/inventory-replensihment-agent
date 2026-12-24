@@ -3,7 +3,9 @@ package com.inventory.assistant.agent;
 import com.inventory.common.dto.AgentResponse;
 import com.inventory.assistant.model.task.*;
 import com.inventory.common.dto.StringAgentResponse;
+import com.inventory.common.dto.common.PageResponse;
 import com.inventory.common.dto.inventory.InventoryResponse;
+import com.inventory.common.dto.supplier.SupplierProductResponse;
 import org.springframework.ai.agent.graph.GraphAgent;
 import org.springframework.ai.agent.graph.ModelGraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;
@@ -23,10 +25,12 @@ public class TaskExecutorAgent {
 
     private final ModelGraphAgent<TaskInput<InventoryTask>, TaskExecutionResult<InventoryResponse>> inventoryAgent;
     private final ModelGraphAgent<TaskInput<PurchaseTask>, StringAgentResponse> purchaseAgent;
+    private final ModelGraphAgent<TaskInput<SupplierTask>, TaskExecutionResult<PageResponse<SupplierProductResponse>>> supplierAgent;
 
-    public TaskExecutorAgent(InventoryAgent inventoryAgent, PurchaseAgent purchaseAgent) {
+    public TaskExecutorAgent(InventoryAgent inventoryAgent, PurchaseAgent purchaseAgent, SupplierAgent supplierAgent) {
         this.inventoryAgent = inventoryAgent.build();
         this.purchaseAgent = purchaseAgent.build();
+        this.supplierAgent = supplierAgent.build();
     }
 
     public GraphAgent<TaskLookup, List<TaskExecutionResult<?>>> build() {
@@ -42,6 +46,7 @@ public class TaskExecutorAgent {
                             AgentResponse response = switch (task) {
                                 case InventoryTask invTask -> inventoryAgent.result(new TaskInput<>(invTask)).output().output();
                                 case PurchaseTask purchaseTask -> purchaseAgent.result(new TaskInput<>(purchaseTask)).output();
+                                case SupplierTask supplierTask -> supplierAgent.result(new TaskInput<>(supplierTask)).output().output();
                                 default -> throw new IllegalArgumentException("Unsupported task: " + task);
                             };
                             var executionResult = new TaskExecutionResult<>(task, response);

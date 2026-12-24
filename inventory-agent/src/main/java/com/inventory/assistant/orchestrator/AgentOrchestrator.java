@@ -4,6 +4,7 @@ import com.inventory.assistant.agent.TaskExecutorAgent;
 import com.inventory.assistant.model.task.TaskExecutionResult;
 import com.inventory.assistant.model.task.TaskLookup;
 import com.inventory.assistant.agent.TaskClassifyAgent;
+import org.springframework.ai.agent.ExecutionContextPropagation;
 import org.springframework.ai.agent.RunIdentification;
 import org.springframework.ai.agent.chatclient.ChatClientAgent;
 import org.springframework.ai.agent.graph.GraphAgent;
@@ -50,7 +51,7 @@ public class AgentOrchestrator {
     }
 
     public String process(String conversationId, String query) {
-        Node<String, TaskLookup> taskClassifyAgent = AgentNodes.subAgent("task-classify-agent", this.taskClassifyAgent);
+        Node<String, TaskLookup> taskClassifyAgent = AgentNodes.subAgent("task-classify-agent", this.taskClassifyAgent, ExecutionContextPropagation.DELEGATED);
         Node<TaskLookup, List<TaskExecutionResult<?>>> inventoryAgent = AgentNodes.subAgent("task-executor-agent", this.executorAgent);
 
 
