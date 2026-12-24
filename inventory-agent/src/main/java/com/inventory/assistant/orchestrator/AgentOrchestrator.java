@@ -4,12 +4,17 @@ import com.inventory.assistant.agent.TaskExecutorAgent;
 import com.inventory.assistant.model.task.TaskExecutionResult;
 import com.inventory.assistant.model.task.TaskLookup;
 import com.inventory.assistant.agent.TaskClassifyAgent;
+import org.springframework.ai.agent.RunIdentification;
 import org.springframework.ai.agent.chatclient.ChatClientAgent;
 import org.springframework.ai.agent.graph.GraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;
+import org.springframework.ai.agent.session.SessionFeature;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.graph.Graph;
 import org.springframework.ai.graph.Node;
+import org.springframework.ai.session.CreateSessionRequest;
+import org.springframework.ai.session.SessionService;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -34,14 +39,17 @@ public class AgentOrchestrator {
     private final ChatClient chatClient;
     private final ChatClientAgent<String, TaskLookup> taskClassifyAgent;
     private final GraphAgent<TaskLookup, List<TaskExecutionResult<?>>> executorAgent;
+    private final SessionService sessionService;
 
-    public AgentOrchestrator(ChatClient.Builder chatClientBuilder, TaskClassifyAgent taskClassifyAgent, TaskExecutorAgent executorAgent) {
+    public AgentOrchestrator(ChatClient.Builder chatClientBuilder, TaskClassifyAgent taskClassifyAgent,
+                             TaskExecutorAgent executorAgent, SessionService sessionService) {
         this.taskClassifyAgent = taskClassifyAgent.build();
         this.executorAgent = executorAgent.build();
         this.chatClient = chatClientBuilder.build();
+        this.sessionService = sessionService;
     }
 
-    public String process(String query) {
+    public String process(String conversationId, String query) {
         Node<String, TaskLookup> taskClassifyAgent = AgentNodes.subAgent("task-classify-agent", this.taskClassifyAgent);
         Node<TaskLookup, List<TaskExecutionResult<?>>> inventoryAgent = AgentNodes.subAgent("task-executor-agent", this.executorAgent);
 
@@ -54,8 +62,9 @@ public class AgentOrchestrator {
 
         List<TaskExecutionResult<?>> taskExecutionResults = GraphAgent
                 .builder(orchestorGraph)
+                .enable(new SessionFeature(sessionService))
                 .build()
-                .result(query)
+                .result(query, RunIdentification.forSession(conversationId))
                 .output();
 
         int taskNo = 0;

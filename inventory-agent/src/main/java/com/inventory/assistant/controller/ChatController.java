@@ -2,10 +2,7 @@ package com.inventory.assistant.controller;
 
 import com.inventory.assistant.orchestrator.AgentOrchestrator;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/")
@@ -15,7 +12,7 @@ public class ChatController {
     private final AgentOrchestrator agentOrchestrator;
 
     @PostMapping("/chats")
-    public String chat(@RequestBody String query) {
-        return agentOrchestrator.process(query);
+    public String chat(@RequestParam(name = "conversationId") String conversationId, @RequestBody String query) {
+        return agentOrchestrator.process(conversationId, query);
     }
 }

@@ -16,7 +16,7 @@ import lombok.Data;
         @JsonSubTypes.Type(value = SalesTask.class, name = "SALES"),
         @JsonSubTypes.Type(value = PurchaseTask.class, name = "PLACE_PURCHASE_ORDER"),
         @JsonSubTypes.Type(value = PurchaseTask.class, name = "APPROVE_PURCHASE_ORDER"),
-        @JsonSubTypes.Type(value = SupplierTask.class, name = "APPROVE_PURCHASE_ORDER")
+        @JsonSubTypes.Type(value = SupplierTask.class, name = "SUPPLIER"),
         // Note: Map SUPPLIER and OTHER to a concrete subclass (e.g., GeneralTask or DefaultTask)
         // so Jackson never tries to instantiate the abstract Task class.
 })
