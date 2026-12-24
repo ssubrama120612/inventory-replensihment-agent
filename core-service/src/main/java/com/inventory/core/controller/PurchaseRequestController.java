@@ -19,6 +19,8 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/purchase-requests")
 @Tag(name = "Purchase Requests", description = "Replenishment workflow: DRAFT -> SUBMITTED -> RECEIVED, or CANCELLED")
@@ -34,7 +36,7 @@ public class PurchaseRequestController {
     @Operation(summary = "List purchase requests", description = "Newest first. Filter by productId and/or status.")
     public PageResponse<PurchaseRequestResponse> listPurchaseRequests(
             @RequestParam(required = false) Long productId,
-            @RequestParam(required = false) PurchaseStatus status,
+            @RequestParam(required = false) List<PurchaseStatus> status,
             @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return purchaseRequestService.list(productId, status, pageable);
     }

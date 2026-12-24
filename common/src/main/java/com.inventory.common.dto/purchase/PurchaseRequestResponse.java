@@ -1,5 +1,6 @@
 package com.inventory.common.dto.purchase;
 
+import com.inventory.common.dto.AgentResponse;
 import com.inventory.common.enums.PurchaseStatus;
 
 import java.math.BigDecimal;
@@ -24,7 +25,7 @@ public record PurchaseRequestResponse(
         LocalDateTime cancelledAt,
         String cancellationReason,
         LocalDateTime updatedAt
-) {
+) implements AgentResponse {
     public record ProductSummary(Long id, String sku, String name) {
     }
 

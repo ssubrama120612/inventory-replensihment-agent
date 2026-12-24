@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
+import java.util.List;
 
 /**
  * Purchase request lifecycle:
@@ -67,14 +68,15 @@ public class PurchaseRequestService {
     // ------------------------------------------------------------------ queries
 
     @Transactional(readOnly = true)
-    public PageResponse<PurchaseRequestResponse> list(Long productId, PurchaseStatus status, Pageable pageable) {
+    public PageResponse<PurchaseRequestResponse> list(Long productId, List<PurchaseStatus> status, Pageable pageable) {
         Specification<PurchaseRequest> spec = (root, query, cb) -> cb.conjunction();
         if (productId != null) {
             spec = spec.and((root, query, cb) -> cb.equal(root.get("product").get("id"), productId));
         }
         if (status != null) {
-            spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), status));
+            spec = spec.and((root, query, cb) -> root.get("status").in(status));
         }
+
         return PageResponse.of(purchaseRequestRepository.findAll(spec, pageable).map(PurchaseMapper::from));
     }
 

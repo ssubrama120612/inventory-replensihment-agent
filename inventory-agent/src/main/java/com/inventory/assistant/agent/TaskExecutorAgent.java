@@ -2,12 +2,14 @@ package com.inventory.assistant.agent;
 
 import com.inventory.common.dto.AgentResponse;
 import com.inventory.assistant.model.task.*;
+import com.inventory.common.dto.StringAgentResponse;
 import com.inventory.common.dto.inventory.InventoryResponse;
 import org.springframework.ai.agent.graph.GraphAgent;
 import org.springframework.ai.agent.graph.ModelGraphAgent;
 import org.springframework.ai.agent.graph.builtins.AgentNodes;
 import org.springframework.ai.graph.Graph;
 import org.springframework.ai.graph.Node;
+import org.springframework.boot.Banner;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 
@@ -20,9 +22,11 @@ import java.util.stream.IntStream;
 public class TaskExecutorAgent {
 
     private final ModelGraphAgent<TaskInput<InventoryTask>, TaskExecutionResult<InventoryResponse>> inventoryAgent;
+    private final ModelGraphAgent<TaskInput<PurchaseTask>, StringAgentResponse> purchaseAgent;
 
-    public TaskExecutorAgent(InventoryAgent inventoryAgent) {
+    public TaskExecutorAgent(InventoryAgent inventoryAgent, PurchaseAgent purchaseAgent) {
         this.inventoryAgent = inventoryAgent.build();
+        this.purchaseAgent = purchaseAgent.build();
     }
 
     public GraphAgent<TaskLookup, List<TaskExecutionResult<?>>> build() {
@@ -37,6 +41,7 @@ public class TaskExecutorAgent {
                         for (Task task : entrySet.getValue()) {
                             AgentResponse response = switch (task) {
                                 case InventoryTask invTask -> inventoryAgent.result(new TaskInput<>(invTask)).output().output();
+                                case PurchaseTask purchaseTask -> purchaseAgent.result(new TaskInput<>(purchaseTask)).output();
                                 default -> throw new IllegalArgumentException("Unsupported task: " + task);
                             };
                             var executionResult = new TaskExecutionResult<>(task, response);

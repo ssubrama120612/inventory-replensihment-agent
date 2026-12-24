@@ -25,7 +25,7 @@ public class ProductTools {
         return body
                 .content()
                 .stream().filter(it -> it.name().equalsIgnoreCase(productName))
-                .findAny()
+                .findFirst()
                 .orElse(null);
     }
 }

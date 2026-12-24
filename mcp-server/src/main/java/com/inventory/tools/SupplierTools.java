@@ -18,17 +18,14 @@ public class SupplierTools {
     private final RestClient restClient;
 
     @McpTool(name="search-supplier", description = "search supplier by product id")
-    public List<SupplierProductResponse> searchSupplier(
+    public PageResponse<SupplierProductResponse> searchSupplier(
             @McpToolParam(description = "product id") long productId
     ) {
-        PageResponse<SupplierProductResponse> body = restClient
+        return restClient
                 .get()
                 .uri("/api/v1/suppliers?productId=" + productId)
                 .retrieve()
                 .body(new ParameterizedTypeReference<PageResponse<SupplierProductResponse>>() {
                 });
-        assert body != null;
-        return body
-                .content();
     }
 }

@@ -11,7 +11,7 @@ public record ProductResponse(
         String name,
         String description,
         BigDecimal sellingPrice,
-        boolean active,
+        Boolean active,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) implements AgentResponse {
